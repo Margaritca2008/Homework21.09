@@ -18,7 +18,7 @@ public static class Archiver
     {
         char? lastC = null;
         int curCnt = 0;
-        string outputLine = "";
+        StringBuilder outputLine = new StringBuilder("");
         foreach (char c in inputLine)
         {
             if (lastC == null)
@@ -31,11 +31,11 @@ public static class Archiver
             {
                 if (Char.IsDigit((char)lastC) && lastC != '\\')
                 {
-                    outputLine += String.Format("{0}\\{1}", curCnt, lastC);
+                    WriteRun(outputLine, (char)lastC, curCnt);
                 }
                 else
                 {
-                    outputLine += String.Format("{0}{1}", curCnt, lastC);
+                    WriteRun(outputLine, (char)lastC, curCnt);
                 }
                 curCnt = 1;
                 lastC = c;
@@ -46,14 +46,14 @@ public static class Archiver
 
         if (Char.IsDigit((char)lastC) && lastC != '\\')
         {
-            outputLine += String.Format("{0}\\{1}", curCnt, lastC);
+            WriteRun(outputLine, (char)lastC, curCnt);
         }
         else
         {
-            outputLine += String.Format("{0}{1}", curCnt, lastC);
+            WriteRun(outputLine, (char)lastC, curCnt);
         }
 
-        return outputLine;
+        return outputLine.ToString();
     }
 
     /// <summary>
@@ -64,7 +64,34 @@ public static class Archiver
     /// </summary>
     public static string DecompressString(string compressed)
     {
-        throw new NotImplementedException("implement me");
+        var output = new StringBuilder();
+        var number = new StringBuilder();
+        bool flag = false;
+        foreach (char c in compressed)
+        {
+            if (flag)
+            {
+                int count = number.Length > 0 ? int.Parse(number.ToString()) : 1;
+                output.Append(new string(c, count));
+                number.Clear();
+                flag = false;
+            }
+            else if (c == '\\')
+            {
+                flag = true;
+            }
+            else if (char.IsDigit(c))
+            {
+                number.Append(c);
+            }
+            else
+            {
+                int count = number.Length > 0 ? int.Parse(number.ToString()) : 1;
+                output.Append(new string(c, count));
+                number.Clear();
+            }
+        }
+        return output.ToString();
     }
 
     /// <summary>
@@ -74,7 +101,16 @@ public static class Archiver
     /// </summary>
     public static void WriteRun(StringBuilder output, char symbol, int count)
     {
-        throw new NotImplementedException("implement me");
+        if (count == 0) return;
+        if (count > 1)
+        {
+            output.Append(count);
+        }
+        if (char.IsDigit(symbol) || symbol == '\\')
+        {
+            output.Append('\\');
+        }
+        output.Append(symbol);
     }
     
 }
